@@ -7,11 +7,17 @@
 	objects = {
 
 /* Begin PBXFileReference section */
+		0A0000000000000000000003 /* UnreelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UnreelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000001 /* Unreel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Unreel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000002 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		0A0000000000000000000011 /* UnreelUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UnreelUITests;
+			sourceTree = "<group>";
+		};
 		0A0000000000000000000010 /* Unreel */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Unreel;
@@ -20,6 +26,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0A0000000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0A0000000000000000000020 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -35,6 +48,7 @@
 			children = (
 				0A0000000000000000000010 /* Unreel */,
 				0A0000000000000000000031 /* Config */,
+				0A0000000000000000000011 /* UnreelUITests */,
 				0A0000000000000000000032 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -51,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				0A0000000000000000000001 /* Unreel.app */,
+				0A0000000000000000000003 /* UnreelUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -58,6 +73,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0A0000000000000000000041 /* UnreelUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A0000000000000000000062 /* Build configuration list for PBXNativeTarget "UnreelUITests" */;
+			buildPhases = (
+				0A0000000000000000000052 /* Sources */,
+				0A0000000000000000000021 /* Frameworks */,
+				0A0000000000000000000053 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A0000000000000000000091 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0A0000000000000000000011 /* UnreelUITests */,
+			);
+			name = UnreelUITests;
+			productName = UnreelUITests;
+			productReference = 0A0000000000000000000003 /* UnreelUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		0A0000000000000000000040 /* Unreel */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0A0000000000000000000061 /* Build configuration list for PBXNativeTarget "Unreel" */;
@@ -93,6 +129,10 @@
 					0A0000000000000000000040 = {
 						CreatedOnToolsVersion = 26.0;
 					};
+					0A0000000000000000000041 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 0A0000000000000000000040;
+					};
 				};
 			};
 			buildConfigurationList = 0A0000000000000000000060 /* Build configuration list for PBXProject "Unreel" */;
@@ -110,11 +150,19 @@
 			projectRoot = "";
 			targets = (
 				0A0000000000000000000040 /* Unreel */,
+				0A0000000000000000000041 /* UnreelUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0A0000000000000000000053 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0A0000000000000000000051 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -125,6 +173,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0A0000000000000000000052 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0A0000000000000000000050 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -133,6 +188,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		0A0000000000000000000090 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A0000000000000000000070 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A0000000000000000000040;
+			remoteInfo = Unreel;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		0A0000000000000000000091 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A0000000000000000000040 /* Unreel */;
+			targetProxy = 0A0000000000000000000090 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0A0000000000000000000080 /* Debug */ = {
@@ -186,10 +259,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Unreel;
+				INFOPLIST_KEY_CFBundleDisplayName = unreel;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Lets you take a photo or video to post or send.";
@@ -216,10 +289,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Unreel;
+				INFOPLIST_KEY_CFBundleDisplayName = unreel;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Lets you take a photo or video to post or send.";
@@ -241,6 +314,36 @@
 			};
 			name = Release;
 		};
+		0A0000000000000000000084 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).unreel.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Unreel;
+			};
+			name = Debug;
+		};
+		0A0000000000000000000085 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).unreel.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Unreel;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -258,6 +361,15 @@
 			buildConfigurations = (
 				0A0000000000000000000082 /* Debug */,
 				0A0000000000000000000083 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A0000000000000000000062 /* Build configuration list for PBXNativeTarget "UnreelUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A0000000000000000000084 /* Debug */,
+				0A0000000000000000000085 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

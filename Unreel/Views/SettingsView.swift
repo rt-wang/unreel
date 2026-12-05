@@ -1,29 +1,45 @@
 import SwiftUI
 
-/// Settings sheet from the home screen: one row per platform, plus sign out.
+/// Settings sheet from the home screen: your apps (add with +, swipe to
+/// remove), each app's filters, and sign out.
 struct SettingsView: View {
-    let platforms: [Platform]
     var initialPlatform: Platform?
+    private let platforms = RuleBook.shared.platforms
 
     @Environment(SessionStore.self) private var store
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var path: [Platform] = []
     @State private var confirmSignOut = false
+
+    private var shown: [Platform] { settings.shownPlatforms(from: platforms) }
+    private var addable: [Platform] { platforms.filter { !settings.isShown($0) } }
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
                 Section {
-                    ForEach(platforms) { platform in
+                    ForEach(shown) { platform in
                         NavigationLink(value: platform) {
                             HStack(spacing: 14) {
                                 PlatformIcon(platform: platform, size: 34)
                                 Text(platform.name)
                             }
                         }
+                        .swipeActions(edge: .trailing) {
+                            // Keep at least one app on the home screen.
+                            if shown.count > 1 {
+                                Button("Remove", role: .destructive) {
+                                    withAnimation { settings.setShown(false, platform) }
+                                }
+                                .tint(.red)
+                            }
+                        }
                     }
                 } header: {
-                    EyebrowHeader(title: "Filters")
+                    EyebrowHeader(title: "Your apps")
+                } footer: {
+                    Text("Tap an app for its filters. Swipe left to take it off the home screen.")
                 }
                 .listRowBackground(Theme.surface)
 
@@ -31,7 +47,7 @@ struct SettingsView: View {
                     Button("Sign out of all sites", role: .destructive) { confirmSignOut = true }
                         .listRowBackground(Theme.surface)
                 } footer: {
-                    Text("Clears cookies and site data for Instagram, YouTube and Google.")
+                    Text("Clears cookies and site data for every site in Unreel.")
                 }
             }
             .themedList()
@@ -39,15 +55,30 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Platform.self) { PlatformFiltersView(platform: $0) }
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        ForEach(Array(addable.enumerated()), id: \.element.id) { index, platform in
+                            if index > 0 { Divider() }
+                            Button(platform.name) {
+                                withAnimation { settings.setShown(true, platform) }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .disabled(addable.isEmpty)
+                    .accessibilityLabel("Add app")
+                }
             }
-            .confirmationDialog("Sign out of Instagram, YouTube and Google?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+            .confirmationDialog("Sign out of every site?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign Out", role: .destructive) {
                     Task { await store.clearWebsiteData() }
                 }
             }
         }
         .tint(Theme.green)
+        .environment(\.closeSettings, { dismiss() })
         .onAppear {
             if let initialPlatform, path.isEmpty { path = [initialPlatform] }
         }
@@ -102,6 +133,27 @@ struct PlatformFiltersView: View {
         }
         .navigationTitle(platform.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Opened straight from a long press there's no list to go back
+            // to, so give it its own way out.
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { closeSheet() }
+            }
+        }
+    }
+
+    @Environment(\.closeSettings) private var closeSheet
+}
+
+private struct CloseSettingsKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    /// Dismisses the whole settings sheet from a pushed page.
+    var closeSettings: () -> Void {
+        get { self[CloseSettingsKey.self] }
+        set { self[CloseSettingsKey.self] = newValue }
     }
 }
 

@@ -43,11 +43,11 @@ extension Color {
 }
 
 extension View {
-    /// The wide uppercase wordmark style, standing in for Termina.
+    /// The wide lowercase wordmark style, standing in for Termina.
     func wordmark(size: CGFloat = 13) -> some View {
         font(.system(size: size, weight: .bold).width(.expanded))
             .tracking(size * 0.08)
-            .textCase(.uppercase)
+            .textCase(.lowercase)
     }
 
     /// Small uppercase label for section headers.

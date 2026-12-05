@@ -6,12 +6,14 @@ import Foundation
 struct ActiveRules {
     let platform: Platform
     let homeURL: URL
+    let desktopSite: Bool
     private let homePath: String
     private let blockPaths: [String]
     private let hideSelectors: [String]
     private let hideIfText: [TextRule]
     private let redirects: [Redirect]
     private let exceptions: [Exception]
+    private let css: String
 
     private let blockRegexes: [NSRegularExpression]
     private let redirectRegexes: [(NSRegularExpression, String)]
@@ -21,6 +23,7 @@ struct ActiveRules {
         let active = platform.features.filter { settings.isActive($0, in: platform) }
         self.platform = platform
         homePath = active.compactMap(\.homePath).last ?? platform.homePath
+        desktopSite = active.contains { $0.desktopSite == true }
         homeURL = URL(string: homePath, relativeTo: platform.startURL)?.absoluteURL ?? platform.startURL
 
         let customBlock = settings.customLines(.block, in: platform).filter { Self.regex($0) != nil }
@@ -29,6 +32,7 @@ struct ActiveRules {
         hideIfText = active.flatMap { $0.hideIfText ?? [] }
         redirects = active.flatMap { $0.redirects ?? [] }
         exceptions = active.flatMap { $0.exceptions ?? [] }
+        css = ([platform.cleanupCSS] + active.compactMap(\.css)).joined(separator: "\n")
 
         blockRegexes = blockPaths.compactMap(Self.regex)
         redirectRegexes = redirects.compactMap { r in Self.regex(r.from).map { ($0, r.to) } }
@@ -73,15 +77,20 @@ struct ActiveRules {
 
     /// JavaScript that defines the config object and then runs Blocker.js.
     var userScriptSource: String {
-        let config: [String: Any] = [
+        var config: [String: Any] = [
             "blockPaths": blockPaths,
             "hideSelectors": hideSelectors,
             "hideIfText": hideIfText.map { ["selector": $0.selector, "within": $0.within, "text": $0.text] },
             "redirects": redirects.map { ["from": $0.from, "to": $0.to] },
             "exceptions": exceptions.map { ["path": $0.path, "from": $0.from] },
-            "cleanupCSS": platform.cleanupCSS,
+            "cleanupCSS": css,
+            "flags": (platform.flags ?? []).map { ["name": $0.name, "selector": $0.selector, "text": $0.text] },
             "homePath": homePath,
+            "wideViewport": platform.wideViewport.map { ["path": $0.path, "width": $0.width] as Any } ?? NSNull(),
         ]
+        #if DEBUG
+        config["debug"] = true
+        #endif
         let json = (try? JSONSerialization.data(withJSONObject: config))
             .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         return "window.__UNREEL_CONFIG__ = \(json);\n" + Self.blockerScript

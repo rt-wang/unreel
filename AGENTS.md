@@ -15,8 +15,9 @@ the link. Wait for the user to pick before building it into the app.
   day, cream `#FFFFF9` on warm near-black `#161512` by night. Flat colour,
   no texture. Lots of empty space. Colour comes from content (app icons),
   not from the UI.
-- Type: Helvetica Neue for text, a wide uppercase style for the wordmark
-  and small labels, the system serif only where a single sentence earns it.
+- Type: Helvetica Neue for text, a wide lowercase wordmark ("unreel", also
+  the home screen name), a wide uppercase style for small labels, and the
+  system serif only where a single sentence earns it.
 - No decorative accents, glows, badges or taglines unless asked.
 
 ## Project basics

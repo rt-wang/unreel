@@ -14,6 +14,10 @@ final class WebSession: NSObject, ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var canGoBack = false
     @Published private(set) var themeColor: UIColor?
+    /// The page's own colours at its top and bottom edges, read from the
+    /// rendered pixels, for painting the status bar and home indicator areas.
+    @Published private(set) var topColor: UIColor?
+    @Published private(set) var bottomColor: UIColor?
     /// False until the first page has drawn, so the UI can show a loading
     /// screen instead of a blank web view.
     @Published private(set) var hasLoaded = false
@@ -23,6 +27,8 @@ final class WebSession: NSObject, ObservableObject {
 
     private var observations: [NSKeyValueObservation] = []
     private var toastTask: Task<Void, Never>?
+    private var triedLogin = false
+    private var edgeTask: Task<Void, Never>?
 
     init(platform: Platform, rules: ActiveRules) {
         self.platform = platform
@@ -34,6 +40,9 @@ final class WebSession: NSObject, ObservableObject {
         // Present as mobile Safari so sites serve their normal mobile pages
         // and Google sign-in doesn't refuse the embedded browser.
         config.applicationNameForUserAgent = "Version/26.0 Mobile/15E148 Safari/604.1"
+        if rules.desktopSite {
+            config.defaultWebpagePreferences.preferredContentMode = .desktop
+        }
         config.userContentController.addUserScript(WKUserScript(
             source: rules.userScriptSource,
             injectionTime: .atDocumentStart,
@@ -41,6 +50,9 @@ final class WebSession: NSObject, ObservableObject {
         ))
 
         webView = WKWebView(frame: .zero, configuration: config)
+        if rules.desktopSite {
+            webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+        }
         super.init()
 
         config.userContentController.add(WeakScriptHandler(self), name: "unreel")
@@ -48,7 +60,8 @@ final class WebSession: NSObject, ObservableObject {
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
-        webView.backgroundColor = .systemBackground
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         #if DEBUG
         webView.isInspectable = true // Safari > Develop > [device] to debug selectors
@@ -73,6 +86,17 @@ final class WebSession: NSObject, ObservableObject {
             },
         ]
 
+        // Re-read the edge colours about once a second while on screen.
+        // Pixels, not CSS: pages often paint headers with images or
+        // gradients that getComputedStyle can't see.
+        edgeTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self else { return } // session closed or rebuilt
+                await self.sampleEdges()
+            }
+        }
+
         var start = rules.homeURL
         #if DEBUG
         // `-url https://...` as a launch argument overrides the start page.
@@ -83,7 +107,21 @@ final class WebSession: NSObject, ObservableObject {
         webView.load(URLRequest(url: start))
     }
 
+    /// The first page redirected somewhere blocked (a signed-out inbox
+    /// sends you to the feed). Try the login page once, then give up with a
+    /// message instead of a spinner.
+    private func recoverFromBlockedStart() {
+        if !triedLogin, let login = platform.loginPath,
+           let url = URL(string: login, relativeTo: platform.startURL) {
+            triedLogin = true
+            webView.load(URLRequest(url: url))
+        } else {
+            loadError = "\(platform.blockedMessage). Sign in or turn off a filter to open this page."
+        }
+    }
+
     func goHome() {
+        triedLogin = false
         loadError = nil
         webView.load(URLRequest(url: rules.homeURL))
     }
@@ -162,9 +200,12 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
             return
         }
         if rules.isBlocked(url, from: webView.url) {
+            #if DEBUG
+            print("UNREEL blocked", url.absoluteString)
+            #endif
             decisionHandler(.cancel)
             showBlocked()
-            if webView.url == nil { goHome() }
+            if !hasLoaded { recoverFromBlockedStart() }
             return
         }
         decisionHandler(Self.allowWithoutAppLinks)
@@ -199,17 +240,7 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
         }
         #if DEBUG
         print("UNREEL loaded", webView.url?.absoluteString ?? "nil")
-        // `-probe64 <base64 JS>` evaluates JS a few seconds after each load
-        // and prints the result, for checking selectors from the command
-        // line. Base64 because launch arguments get parsed as plists.
-        guard let b64 = UserDefaults.standard.string(forKey: "probe64"),
-              let data = Data(base64Encoded: b64),
-              let probe = String(data: data, encoding: .utf8) else { return }
-        Task {
-            try? await Task.sleep(for: .seconds(8))
-            let result = try? await webView.evaluateJavaScript(probe)
-            print("UNREEL probe \(webView.url?.absoluteString ?? "") => \(result.map { "\($0)" } ?? "nil")")
-        }
+        runProbe(after: .seconds(8))
         #endif
     }
 
@@ -229,8 +260,18 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
 
 extension WebSession: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let body = message.body as? [String: Any], body["type"] as? String == "blocked" else { return }
-        showBlocked()
+        guard let body = message.body as? [String: Any] else { return }
+        switch body["type"] as? String {
+        case "blocked":
+            showBlocked()
+        case "route":
+            #if DEBUG
+            print("UNREEL route", body["from"] as? String ?? "", "->", body["href"] as? String ?? "")
+            runProbe(after: .seconds(4))
+            #endif
+        default:
+            break
+        }
     }
 }
 
@@ -243,6 +284,76 @@ private final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
         target?.userContentController(controller, didReceive: message)
     }
 }
+
+// MARK: - Edge colours
+
+extension WebSession {
+    func sampleEdges() async {
+        let bounds = webView.bounds
+        guard hasLoaded, webView.window != nil, bounds.width > 0, bounds.height > 8 else { return }
+        let top = await edgeColour(at: 2)
+        let bottom = await edgeColour(at: bounds.height - 3)
+        #if DEBUG
+        if top != topColor || bottom != bottomColor {
+            print("UNREEL edges", top.map { "\($0)" } ?? "nil", "/", bottom.map { "\($0)" } ?? "nil")
+        }
+        #endif
+        if let top, top != topColor { topColor = top }
+        if let bottom, bottom != bottomColor { bottomColor = bottom }
+    }
+
+    /// The most common colour along a 1-point row of the rendered page.
+    private func edgeColour(at y: CGFloat) async -> UIColor? {
+        let config = WKSnapshotConfiguration()
+        config.rect = CGRect(x: 0, y: y, width: webView.bounds.width, height: 1)
+        config.snapshotWidth = 48
+        config.afterScreenUpdates = false
+        guard let image = try? await webView.takeSnapshot(configuration: config),
+              let cgImage = image.cgImage else { return nil }
+        return Self.dominantColour(in: cgImage)
+    }
+
+    private static func dominantColour(in image: CGImage) -> UIColor? {
+        let width = image.width
+        var pixels = [UInt8](repeating: 0, count: width * 4)
+        guard let context = CGContext(
+            data: &pixels, width: width, height: 1, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: 1))
+        var counts: [UInt32: Int] = [:]
+        for i in 0..<width {
+            let key = UInt32(pixels[i * 4]) << 16 | UInt32(pixels[i * 4 + 1]) << 8 | UInt32(pixels[i * 4 + 2])
+            counts[key, default: 0] += 1
+        }
+        guard let (key, _) = counts.max(by: { $0.value < $1.value }) else { return nil }
+        return UIColor(
+            red: CGFloat(key >> 16 & 0xFF) / 255,
+            green: CGFloat(key >> 8 & 0xFF) / 255,
+            blue: CGFloat(key & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+}
+
+#if DEBUG
+extension WebSession {
+    /// `-probe64 <base64 JS>` evaluates JS a few seconds after each load or
+    /// in-page navigation and prints the result, for checking selectors from
+    /// the command line. Base64 because launch arguments get parsed as plists.
+    func runProbe(after delay: Duration) {
+        guard let b64 = UserDefaults.standard.string(forKey: "probe64"),
+              let data = Data(base64Encoded: b64),
+              let probe = String(data: data, encoding: .utf8) else { return }
+        Task {
+            try? await Task.sleep(for: delay)
+            let result = try? await webView.evaluateJavaScript(probe)
+            print("UNREEL probe \(webView.url?.absoluteString ?? "") => \(result.map { "\($0)" } ?? "nil")")
+        }
+    }
+}
+#endif
 
 struct IdentifiableURL: Identifiable {
     let url: URL

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A home-screen style icon for a platform. Instagram and YouTube get a
+/// A home-screen style icon for a platform. The built-in sites get a
 /// drawn likeness of their app icon; anything else added to Rules.json
 /// falls back to its SF Symbol on its accent gradient.
 struct PlatformIcon: View {
@@ -16,6 +16,8 @@ struct PlatformIcon: View {
             switch platform.id {
             case "instagram": instagram
             case "youtube": youtube
+            case "tiktok": tiktok
+            case "x": xLogo
             default: fallback
             }
         }
@@ -64,6 +66,26 @@ struct PlatformIcon: View {
         }
     }
 
+    private var tiktok: some View {
+        let note = Image(systemName: "music.note").font(.system(size: size * 0.52, weight: .black))
+        let shift = size * 0.022
+        return ZStack {
+            Color(hex: "#010101")
+            note.foregroundStyle(Color(hex: "#25F4EE")).offset(x: -shift, y: -shift)
+            note.foregroundStyle(Color(hex: "#FE2C55")).offset(x: shift, y: shift)
+            note.foregroundStyle(.white)
+        }
+    }
+
+    private var xLogo: some View {
+        ZStack {
+            Color.black
+            XMark()
+                .fill(.white, style: FillStyle(eoFill: true))
+                .frame(width: size * 0.5, height: size * 0.46)
+        }
+    }
+
     private var fallback: some View {
         ZStack {
             LinearGradient(colors: platform.accent.map { Color(hex: $0) },
@@ -83,5 +105,38 @@ private struct PlayTriangle: Shape {
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.closeSubpath()
         return path
+    }
+}
+
+/// The X wordmark: a thin stroke from top left to bottom right, crossed by
+/// a thick one, each drawn as a parallelogram.
+private struct XMark: Shape {
+    func path(in r: CGRect) -> Path {
+        let w = r.width, h = r.height
+        var p = Path()
+        // Thick stroke, top left to bottom right.
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.30, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX - w * 0.30, y: r.maxY))
+        p.closeSubpath()
+        // Thin stroke, top right to bottom left, broken by the thick one.
+        p.move(to: CGPoint(x: r.maxX - w * 0.07, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.58, y: r.minY + h * 0.44))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.54, y: r.minY + h * 0.39))
+        p.closeSubpath()
+        p.move(to: CGPoint(x: r.minX + w * 0.44, y: r.minY + h * 0.58))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.48, y: r.minY + h * 0.63))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.08, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        // Hollow out the thick stroke's middle, as in the logo.
+        p.move(to: CGPoint(x: r.minX + w * 0.11, y: r.minY + h * 0.06))
+        p.addLine(to: CGPoint(x: r.minX + w * 0.22, y: r.minY + h * 0.06))
+        p.addLine(to: CGPoint(x: r.maxX - w * 0.11, y: r.maxY - h * 0.06))
+        p.addLine(to: CGPoint(x: r.maxX - w * 0.22, y: r.maxY - h * 0.06))
+        p.closeSubpath()
+        return p
     }
 }
