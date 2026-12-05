@@ -1,0 +1,254 @@
+{
+  "platforms": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "tagline": "Feed, Stories and DMs. No Reels.",
+      "symbol": "camera.aperture",
+      "accent": ["#F58529", "#DD2A7B", "#8134AF"],
+      "startURL": "https://www.instagram.com/",
+      "homePath": "/",
+      "blockedMessage": "Blocked by Unreel",
+      "inAppHosts": ["instagram.com", "facebook.com", "fb.com", "fbcdn.net", "cdninstagram.com"],
+      "cleanupCSS": "a[href^='instagram:'], a[href*='itunes.apple.com'], a[href*='apps.apple.com'] { display: none !important; }",
+      "sections": [
+        {
+          "title": "DMs only",
+          "symbol": "bubble.left.fill",
+          "features": [
+            {
+              "id": "dmsOnly",
+              "title": "DMs only mode",
+              "detail": "Opens straight to your inbox and blocks everything else.",
+              "symbol": "paperplane.fill",
+              "enabledByDefault": false,
+              "homePath": "/direct/inbox/",
+              "blockPaths": ["^/(?!(direct|accounts|challenge|consent|session|two_factor|emails|legal|privacy|about|oauth)(/|$))"],
+              "hideSelectors": ["a[href='/']", "a[href='/explore/']"]
+            }
+          ]
+        },
+        {
+          "title": "Reels",
+          "symbol": "play.circle.fill",
+          "features": [
+            {
+              "id": "reels",
+              "title": "Block Reels",
+              "detail": "Removes the Reels tab and blocks reel pages, including the Reels tab on profiles.",
+              "symbol": "play.slash",
+              "enabledByDefault": true,
+              "blockPaths": ["^/reels?(/|$|\\?)", "^/[^/]+/reels/?($|\\?)"],
+              "hideSelectors": [
+                "a[href='/reels/']",
+                "a[href$='/reels/']",
+                "div:has(a[href='/reels/']):not(:has(a[href='/direct/inbox/'])):not(:has(a[href='/explore/']))"
+              ]
+            },
+            {
+              "id": "reelsInDMs",
+              "parent": "reels",
+              "title": "Allow reels sent in DMs",
+              "detail": "A reel a friend sends you still opens. Swiping to the next one doesn't.",
+              "symbol": "paperplane",
+              "enabledByDefault": false,
+              "exceptions": [{ "path": "^/reels?/[^/]+", "from": "^/direct/" }]
+            },
+            {
+              "id": "reelPosts",
+              "parent": "reels",
+              "title": "Hide reels in feed and grids",
+              "detail": "Removes reel posts from your home feed, Explore and profile grids.",
+              "symbol": "rectangle.stack.badge.minus",
+              "enabledByDefault": true,
+              "hideSelectors": [
+                "article:has(a[href*='/reel/'])",
+                "html:not([data-unreel-path^='/direct']) a[href*='/reel/']"
+              ]
+            },
+            {
+              "id": "videoPreviews",
+              "parent": "reels",
+              "title": "Hide video posts on home",
+              "detail": "Removes any post with a video from the home feed.",
+              "symbol": "video.slash",
+              "enabledByDefault": false,
+              "hideSelectors": ["html[data-unreel-path='/'] article:has(video)"]
+            }
+          ]
+        },
+        {
+          "title": "Feed",
+          "symbol": "list.bullet.rectangle.fill",
+          "features": [
+            {
+              "id": "mainFeed",
+              "title": "Hide main feed",
+              "detail": "Hides every post on the home page. Stories and DMs stay.",
+              "symbol": "house",
+              "enabledByDefault": false,
+              "hideSelectors": ["html[data-unreel-path='/'] article"]
+            },
+            {
+              "id": "followingFeed",
+              "title": "Block the Following feed",
+              "detail": "Blocks the chronological \"Following\" view of the home feed.",
+              "symbol": "person.2",
+              "enabledByDefault": false,
+              "blockPaths": ["^/\\?(.*&)?variant=following"]
+            },
+            {
+              "id": "ads",
+              "title": "Hide ads and suggested posts",
+              "detail": "Removes posts marked Ad or Sponsored, and \"Suggested for you\" rows.",
+              "symbol": "sparkles",
+              "enabledByDefault": true,
+              "hideIfText": [
+                { "selector": "article", "within": "span", "text": "^(Ad|Sponsored|Paid partnership)$" },
+                { "selector": "ul", "within": "span", "text": "^Suggested for you$" }
+              ]
+            },
+            {
+              "id": "exploreGrid",
+              "title": "Hide feed on Search",
+              "detail": "Search still works, but the Explore grid of posts is hidden.",
+              "symbol": "magnifyingglass",
+              "enabledByDefault": false,
+              "hideSelectors": [
+                "html[data-unreel-path^='/explore'] a[href^='/p/']",
+                "html[data-unreel-path^='/explore'] a[href*='/reel/']"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Others",
+          "symbol": "slider.horizontal.3",
+          "features": [
+            {
+              "id": "stories",
+              "title": "Hide Stories",
+              "detail": "Hides the stories row on home and blocks story pages.",
+              "symbol": "circle.dashed",
+              "enabledByDefault": false,
+              "blockPaths": ["^/stories/"],
+              "hideSelectors": ["html[data-unreel-path='/'] div[role='button']:has(canvas):not(article *)"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "tagline": "Videos and subscriptions. No Shorts.",
+      "symbol": "play.rectangle.fill",
+      "accent": ["#FF3B30", "#C4161C", "#5A0A0E"],
+      "startURL": "https://m.youtube.com/",
+      "homePath": "/",
+      "blockedMessage": "Blocked by Unreel",
+      "inAppHosts": ["youtube.com", "youtu.be", "google.com", "gstatic.com", "googleusercontent.com", "ggpht.com", "ytimg.com"],
+      "cleanupCSS": "ytm-button-renderer:has(a[href^='vnd.youtube:']), a[href^='vnd.youtube:'], ytm-mealbar-promo-renderer, ytm-promoted-sparkles-web-renderer, ytm-companion-ad-renderer, ytm-statement-banner-renderer { display: none !important; }",
+      "sections": [
+        {
+          "title": "Shorts",
+          "symbol": "play.circle.fill",
+          "features": [
+            {
+              "id": "shorts",
+              "title": "Hide Shorts",
+              "detail": "Removes the Shorts tab, Shorts shelves and Shorts in search, and blocks Shorts pages.",
+              "symbol": "play.slash",
+              "enabledByDefault": true,
+              "blockPaths": ["^/shorts(/|$|\\?)", "^/(@[^/]+|channel/[^/]+|c/[^/]+|user/[^/]+)/shorts/?($|\\?)"],
+              "hideSelectors": [
+                "ytm-pivot-bar-item-renderer:has(.pivot-shorts)",
+                "ytm-reel-shelf-renderer",
+                "ytm-shorts-lockup-view-model",
+                "ytm-shorts-lockup-view-model-v2",
+                "ytm-rich-section-renderer:has(ytm-reel-shelf-renderer)",
+                "ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model)",
+                "ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model-v2)",
+                "grid-shelf-view-model:has(ytm-shorts-lockup-view-model)",
+                "grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2)",
+                "ytm-item-section-renderer:has(ytm-reel-shelf-renderer)",
+                "ytm-video-with-context-renderer:has(a[href^='/shorts/'])",
+                "ytm-compact-video-renderer:has(a[href^='/shorts/'])",
+                "ytm-rich-item-renderer:has(a[href^='/shorts/'])"
+              ]
+            },
+            {
+              "id": "shortsAsVideos",
+              "parent": "shorts",
+              "title": "Allow Shorts from direct links",
+              "detail": "A Shorts link someone sends you opens in the normal player, with nothing to swipe to.",
+              "symbol": "link",
+              "enabledByDefault": true,
+              "redirects": [
+                { "from": "^/shorts/([A-Za-z0-9_-]+).*$", "to": "/watch?v=$1" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Feed",
+          "symbol": "list.bullet.rectangle.fill",
+          "features": [
+            {
+              "id": "mainFeed",
+              "title": "Hide main feed",
+              "detail": "The home page shows only the search bar, with no recommendations.",
+              "symbol": "house",
+              "enabledByDefault": false,
+              "hideSelectors": [
+                "html[data-unreel-path='/'] ytm-rich-grid-renderer",
+                "html[data-unreel-path='/'] ytm-feed-filter-chip-bar-renderer"
+              ]
+            },
+            {
+              "id": "subscriptions",
+              "title": "Hide Subscriptions tab",
+              "detail": "Removes the Subscriptions tab and blocks the subscriptions feed.",
+              "symbol": "rectangle.stack.badge.play",
+              "enabledByDefault": false,
+              "blockPaths": ["^/feed/subscriptions"],
+              "hideSelectors": ["ytm-pivot-bar-item-renderer:has(.pivot-subs)"]
+            }
+          ]
+        },
+        {
+          "title": "Watch page",
+          "symbol": "play.tv.fill",
+          "features": [
+            {
+              "id": "related",
+              "title": "Hide suggestions on videos",
+              "detail": "Removes the list of recommended videos under the player.",
+              "symbol": "sparkles",
+              "enabledByDefault": false,
+              "hideSelectors": [
+                "ytm-item-section-renderer[section-identifier='related-items']",
+                "ytm-watch-next-secondary-results-renderer"
+              ]
+            },
+            {
+              "id": "comments",
+              "title": "Hide comments",
+              "detail": "Removes the comments preview and the comments panel.",
+              "symbol": "text.bubble",
+              "enabledByDefault": false,
+              "hideSelectors": [
+                "comments-entry-point-teaser-view-model",
+                "yt-comment-teaser-carousel-item-view-model",
+                "yt-video-metadata-carousel-view-model:has(yt-comment-teaser-carousel-item-view-model)",
+                "ytm-comment-section-renderer",
+                "ytm-item-section-renderer[section-identifier='comments-entry-point']",
+                "ytm-engagement-panel-section-list-renderer[panel-target-id*='comment']"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
