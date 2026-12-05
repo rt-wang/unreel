@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; --bg: #F7F4EC; --ink: #141411; --muted: #5E5D58; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161512; --ink: #FFFFF9; --muted: #A9A79F; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 56px 24px 96px; }
+.mark { font-weight: 700; letter-spacing: 0.12em; font-stretch: expanded; font-size: 15px; text-decoration: none; color: inherit; }
+h1 { font-family: "New York", Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.2; margin: 56px 0 8px; }
+h2 { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 40px 0 8px; font-weight: 600; }
+p, li { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+a { color: inherit; text-underline-offset: 3px; }

@@ -47,7 +47,7 @@ struct SettingsView: View {
                     Button("Sign out of all sites", role: .destructive) { confirmSignOut = true }
                         .listRowBackground(Theme.surface)
                 } footer: {
-                    Text("Clears cookies and site data for every site in Unreel.")
+                    Text("Clears cookies and site data for every site in unreel.")
                 }
             }
             .themedList()
