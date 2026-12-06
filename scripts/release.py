@@ -120,12 +120,18 @@ def pick_device(want=None):
         print(f"  {d['name']} ({d['model']}): {d['tunnel']}, {d['pairing']}, developer mode {d['devmode']}  [{d['id']}]")
     if want:
         devs = [d for d in devs if d["id"] == want]
-    devs = [d for d in devs if d["tunnel"] != "disconnected"] or devs
+    # Prefer phones that are connected and ready; only complain about the
+    # others when none is.
+    live = [d for d in devs if d["tunnel"] == "connected"]
+    ready = [d for d in live if d["pairing"] == "paired" and d["devmode"] in ("enabled", None)]
+    if len(ready) == 1:
+        return ready[0]
+    devs = live or devs
     if any(d["pairing"] != "paired" for d in devs):
         stop_for_user("Unlock the iPhone, tap Trust on the 'Trust This Computer?' prompt and enter your passcode. Then rerun.")
     if any(d["devmode"] not in ("enabled", None) for d in devs):
         stop_for_user("Turn on Developer Mode: iPhone Settings > Privacy & Security > Developer Mode, then restart the phone and confirm. Then rerun.")
-    live = [d for d in devs if d["tunnel"] != "disconnected"]
+    live = [d for d in devs if d["tunnel"] == "connected"]
     if not live:
         stop_for_user("No iPhone is connected. Plug the phone into this Mac with a cable (or put it on the same Wi-Fi), unlock it, and rerun.")
     if len(live) > 1:
