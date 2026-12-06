@@ -44,7 +44,10 @@ struct BrowserScreen: View {
             .sheet(item: $session.externalURL) { item in
                 SafariView(url: item.url).ignoresSafeArea()
             }
-            .onChange(of: session.hasLoaded) { _, loaded in
+            .onChange(of: session.hasLoaded, initial: true) { _, loaded in
+                #if DEBUG
+                if loaded { Timing.mark("visible \(session.platform.id)") }
+                #endif
                 guard loaded, hintShownCount < 3 else { return }
                 hintShownCount += 1
                 Task {

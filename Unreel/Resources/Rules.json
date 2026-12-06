@@ -128,9 +128,23 @@
               ]
             },
             {
+              "id": "suggestedPosts",
+              "title": "Hide suggested posts",
+              "detail": "Removes posts from accounts you don't follow, including the ones after \"You're all caught up\".",
+              "symbol": "person.crop.circle.badge.xmark",
+              "enabledByDefault": true,
+              "hideIfText": [
+                {
+                  "selector": "article",
+                  "within": "span",
+                  "text": "^Suggested for you$"
+                }
+              ]
+            },
+            {
               "id": "ads",
-              "title": "Hide ads and suggested posts",
-              "detail": "Removes posts marked Ad or Sponsored, and \"Suggested for you\" rows.",
+              "title": "Hide ads and suggested accounts",
+              "detail": "Removes posts marked Ad or Sponsored, and rows of suggested accounts.",
               "symbol": "sparkles",
               "enabledByDefault": true,
               "hideIfText": [

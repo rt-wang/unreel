@@ -33,6 +33,9 @@ final class WebSession: NSObject, ObservableObject {
     init(platform: Platform, rules: ActiveRules) {
         self.platform = platform
         self.rules = rules
+        #if DEBUG
+        Timing.mark("session init \(platform.id)")
+        #endif
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default() // keeps you logged in
@@ -49,7 +52,15 @@ final class WebSession: NSObject, ObservableObject {
             forMainFrameOnly: true
         ))
 
-        webView = WKWebView(frame: .zero, configuration: config)
+        #if DEBUG
+        Timing.mark("config built")
+        #endif
+        // Screen-sized from the start: a session can load off screen before
+        // it's shown, and a zero-width page would lay out wrong.
+        webView = WKWebView(frame: Self.screenBounds, configuration: config)
+        #if DEBUG
+        Timing.mark("webview created")
+        #endif
         if rules.desktopSite {
             webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
         }
@@ -105,6 +116,9 @@ final class WebSession: NSObject, ObservableObject {
         }
         #endif
         webView.load(URLRequest(url: start))
+        #if DEBUG
+        Timing.mark("load \(start.absoluteString)")
+        #endif
     }
 
     /// The first page redirected somewhere blocked (a signed-out inbox
@@ -118,6 +132,21 @@ final class WebSession: NSObject, ObservableObject {
         } else {
             loadError = "\(platform.blockedMessage). Sign in or turn off a filter to open this page."
         }
+    }
+
+    /// Swaps the loading screen for the page.
+    private func reveal() {
+        guard !hasLoaded else { return }
+        hasLoaded = true
+        #if DEBUG
+        Timing.mark("reveal \(platform.id)")
+        #endif
+        Task { await sampleEdges() }
+    }
+
+    private static var screenBounds: CGRect {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        return scene?.screen.bounds ?? CGRect(x: 0, y: 0, width: 390, height: 844)
     }
 
     func goHome() {
@@ -174,6 +203,9 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
         decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
     ) {
         guard let url = action.request.url else { return decisionHandler(.allow) }
+        #if DEBUG
+        if action.targetFrame?.isMainFrame ?? true { Timing.mark("policy \(url.absoluteString.prefix(80))") }
+        #endif
 
         // Leave iframes (players, login widgets, ads) alone.
         if let frame = action.targetFrame, !frame.isMainFrame {
@@ -228,14 +260,24 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
         return nil
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        #if DEBUG
+        Timing.mark("commit")
+        #endif
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        #if DEBUG
+        Timing.mark("finish")
+        #endif
         loadError = nil
         if !hasLoaded {
-            // Instagram and YouTube draw with JavaScript after the HTML
-            // finishes, so give them a moment before revealing the page.
+            // Usually Blocker.js reports content before this. If it doesn't
+            // (a sparse login page), sites that draw with JavaScript after
+            // the HTML finishes get a moment before the page is revealed.
             Task {
                 try? await Task.sleep(for: .milliseconds(700))
-                hasLoaded = true
+                reveal()
             }
         }
         #if DEBUG
@@ -264,6 +306,12 @@ extension WebSession: WKScriptMessageHandler {
         switch body["type"] as? String {
         case "blocked":
             showBlocked()
+        case "painted":
+            reveal()
+        case "timing":
+            #if DEBUG
+            Timing.mark("js \(body["name"] as? String ?? "") page+\(body["t"] as? Int ?? -1)")
+            #endif
         case "route":
             #if DEBUG
             print("UNREEL route", body["from"] as? String ?? "", "->", body["href"] as? String ?? "")

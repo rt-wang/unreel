@@ -26,6 +26,32 @@
   const post = (message) => {
     try { window.webkit.messageHandlers.unreel.postMessage(message); } catch (_) {}
   };
+  // Tell the app once the page shows real content (text or a large
+  // picture that isn't hidden), so it can drop its loading screen without
+  // waiting for every image and script to finish.
+  if (cfg.debug) {
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) post({ type: "timing", name: e.name, t: Math.round(e.startTime) });
+      }).observe({ type: "paint", buffered: true });
+    } catch (_) {}
+  }
+  const painted = setInterval(() => {
+    const body = document.body;
+    if (!body) return;
+    const text = (body.innerText || "").replace(/\s+/g, " ").trim().length;
+    const media = text > 150 || [...document.querySelectorAll("img,video")].some((m) => {
+      const r = m.getBoundingClientRect();
+      return r.width * r.height > 20000 && r.top < innerHeight && r.bottom > 0;
+    });
+    if (media) {
+      clearInterval(painted);
+      post({ type: "painted" });
+      if (cfg.debug) post({ type: "timing", name: "content", t: Math.round(performance.now()) });
+    }
+  }, 100);
+  setTimeout(() => clearInterval(painted), 20000);
+
   const toURL = (href) => {
     try { return new URL(href, location.href); } catch (_) { return null; }
   };

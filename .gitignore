@@ -9,3 +9,4 @@ Config/Local.xcconfig
 *.p8
 Config/AppStoreConnect.env
 __pycache__/
+.venv-asc/
