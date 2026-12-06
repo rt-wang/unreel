@@ -21,7 +21,8 @@ struct HomeView: View {
 
                 Spacer()
 
-                HStack(alignment: .top, spacing: 44) {
+                // Up to three in a row; four make a square.
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(84), spacing: 40), count: columns), spacing: 34) {
                     ForEach(Array(platforms.enumerated()), id: \.element.id) { index, platform in
                         AppTile(platform: platform, onOpen: { onOpen(platform) }, onFilters: { filtersFor = platform })
                             .scaleEffect(popped ? 1 : 0.3)
@@ -31,6 +32,13 @@ struct HomeView: View {
                                 value: popped
                             )
                     }
+                }
+                .fixedSize()
+
+                if platforms.isEmpty {
+                    Button("Choose apps in Settings") { showSettings = true }
+                        .font(Theme.grotesk(15))
+                        .foregroundStyle(Theme.ink.opacity(0.6))
                 }
 
                 Spacer()
@@ -44,8 +52,8 @@ struct HomeView: View {
             }
             .padding(.horizontal, 22)
         }
-        .sheet(isPresented: $showSettings) { SettingsView(platforms: platforms) }
-        .sheet(item: $filtersFor) { SettingsView(platforms: platforms, initialPlatform: $0) }
+        .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(item: $filtersFor) { SettingsView(initialPlatform: $0) }
         .onAppear { popped = true }
         .onChange(of: isVisible) { _, visible in
             guard visible else { return }
@@ -59,9 +67,14 @@ struct HomeView: View {
         // `-filters instagram` opens that platform's filters on launch.
         .onAppear {
             let id = UserDefaults.standard.string(forKey: "filters")
-            filtersFor = platforms.first { $0.id == id }
+            filtersFor = RuleBook.shared.platforms.first { $0.id == id }
+            if UserDefaults.standard.bool(forKey: "settings") { showSettings = true }
         }
         #endif
+    }
+
+    private var columns: Int {
+        platforms.count == 4 ? 2 : max(1, min(platforms.count, 3))
     }
 
     private var topBar: some View {

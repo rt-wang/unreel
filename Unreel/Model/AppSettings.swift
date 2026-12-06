@@ -8,9 +8,28 @@ final class AppSettings {
     private let defaults: UserDefaults
     /// Bumped on every change so web sessions know to rebuild with new rules.
     private(set) var revision = 0
+    /// Bumped when apps are shown or hidden. Kept apart from `revision` so
+    /// that doesn't reload open sites.
+    private(set) var appsRevision = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+    }
+
+    // MARK: Apps on the home screen
+
+    func isShown(_ platform: Platform) -> Bool {
+        _ = appsRevision
+        return defaults.object(forKey: "app.\(platform.id).shown") as? Bool ?? platform.shownByDefault ?? true
+    }
+
+    func setShown(_ shown: Bool, _ platform: Platform) {
+        defaults.set(shown, forKey: "app.\(platform.id).shown")
+        appsRevision += 1
+    }
+
+    func shownPlatforms(from all: [Platform] = RuleBook.shared.platforms) -> [Platform] {
+        all.filter(isShown)
     }
 
     // MARK: Built-in features

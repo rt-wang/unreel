@@ -12,17 +12,18 @@ struct BrowserScreen: View {
     var onClose: () -> Void
     var onSwitch: (Platform) -> Void
 
+    @Environment(AppSettings.self) private var settings
     @AppStorage("switchHintShown") private var hintShownCount = 0
     @State private var showHint = false
     @GestureState private var edgeDrag: CGFloat = 0
 
     private var otherPlatforms: [Platform] {
-        RuleBook.shared.platforms.filter { $0 != session.platform }
+        settings.shownPlatforms().filter { $0 != session.platform }
     }
 
     var body: some View {
         WebView(session: session)
-            .background(background.ignoresSafeArea())
+            .background(edges.ignoresSafeArea())
             .offset(x: edgeDrag * 0.5)
             .overlay(alignment: .top) { progressBar }
             .overlay(alignment: .top) { toast }
@@ -43,7 +44,10 @@ struct BrowserScreen: View {
             .sheet(item: $session.externalURL) { item in
                 SafariView(url: item.url).ignoresSafeArea()
             }
-            .onChange(of: session.hasLoaded) { _, loaded in
+            .onChange(of: session.hasLoaded, initial: true) { _, loaded in
+                #if DEBUG
+                if loaded { Timing.mark("visible \(session.platform.id)") }
+                #endif
                 guard loaded, hintShownCount < 3 else { return }
                 hintShownCount += 1
                 Task {
@@ -55,10 +59,17 @@ struct BrowserScreen: View {
             }
     }
 
-    /// Fills the status bar area with the site's own header colour so the
-    /// page looks edge-to-edge.
-    private var background: Color {
-        session.themeColor.map(Color.init(uiColor:)) ?? Theme.background
+    /// Paints the status bar area in the colour at the top of the page and
+    /// the home indicator area in the colour at its bottom (usually the
+    /// site's tab bar), so the site looks edge to edge.
+    private var edges: some View {
+        let fallback = session.themeColor.map(Color.init(uiColor:)) ?? Theme.background
+        return VStack(spacing: 0) {
+            (session.topColor.map(Color.init(uiColor:)) ?? fallback)
+            (session.bottomColor.map(Color.init(uiColor:)) ?? fallback)
+        }
+        .animation(.easeOut(duration: 0.2), value: session.topColor)
+        .animation(.easeOut(duration: 0.2), value: session.bottomColor)
     }
 
     /// A thin strip on the left edge. When the site has no page to go back
@@ -179,6 +190,8 @@ struct FloatingEyeButton: View {
                 Button("Reload", systemImage: "arrow.clockwise", action: onReload)
             }
             .accessibilityLabel("Switch apps")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("eyeButton")
     }
 
     private var hint: some View {

@@ -4,3 +4,9 @@ DerivedData/
 build/
 *.xcuserstate
 Config/Local.xcconfig
+
+# App Store Connect API keys (secret)
+*.p8
+Config/AppStoreConnect.env
+__pycache__/
+.venv-asc/

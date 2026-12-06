@@ -32,6 +32,13 @@ struct WebView: UIViewRepresentable {
             webView.topAnchor.constraint(equalTo: container.topAnchor),
             webView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
         ])
+        // A session that loaded off screen already has a page: read its edge
+        // colours as soon as it has drawn (after the opening animation)
+        // instead of at the next once-a-second sample.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            await session.sampleEdges()
+        }
     }
 }
 

@@ -5,11 +5,22 @@
       "name": "Instagram",
       "tagline": "Feed, Stories and DMs. No Reels.",
       "symbol": "camera.aperture",
-      "accent": ["#F58529", "#DD2A7B", "#8134AF"],
+      "accent": [
+        "#F58529",
+        "#DD2A7B",
+        "#8134AF"
+      ],
       "startURL": "https://www.instagram.com/",
       "homePath": "/",
+      "loginPath": "/accounts/login/",
       "blockedMessage": "Blocked by Unreel",
-      "inAppHosts": ["instagram.com", "facebook.com", "fb.com", "fbcdn.net", "cdninstagram.com"],
+      "inAppHosts": [
+        "instagram.com",
+        "facebook.com",
+        "fb.com",
+        "fbcdn.net",
+        "cdninstagram.com"
+      ],
       "cleanupCSS": "a[href^='instagram:'], a[href*='itunes.apple.com'], a[href*='apps.apple.com'] { display: none !important; }",
       "sections": [
         {
@@ -23,8 +34,13 @@
               "symbol": "paperplane.fill",
               "enabledByDefault": false,
               "homePath": "/direct/inbox/",
-              "blockPaths": ["^/(?!(direct|accounts|challenge|consent|session|two_factor|emails|legal|privacy|about|oauth)(/|$))"],
-              "hideSelectors": ["a[href='/']", "a[href='/explore/']"]
+              "blockPaths": [
+                "^/(?!(direct|accounts|challenge|consent|session|two_factor|emails|legal|privacy|about|oauth)(/|$))"
+              ],
+              "hideSelectors": [
+                "a[href='/']",
+                "a[href='/explore/']"
+              ]
             }
           ]
         },
@@ -38,7 +54,10 @@
               "detail": "Removes the Reels tab and blocks reel pages, including the Reels tab on profiles.",
               "symbol": "play.slash",
               "enabledByDefault": true,
-              "blockPaths": ["^/reels?(/|$|\\?)", "^/[^/]+/reels/?($|\\?)"],
+              "blockPaths": [
+                "^/reels?(/|$|\\?)",
+                "^/[^/]+/reels/?($|\\?)"
+              ],
               "hideSelectors": [
                 "a[href='/reels/']",
                 "a[href$='/reels/']",
@@ -52,7 +71,12 @@
               "detail": "A reel a friend sends you still opens. Swiping to the next one doesn't.",
               "symbol": "paperplane",
               "enabledByDefault": false,
-              "exceptions": [{ "path": "^/reels?/[^/]+", "from": "^/direct/" }]
+              "exceptions": [
+                {
+                  "path": "^/reels?/[^/]+",
+                  "from": "^/direct/"
+                }
+              ]
             },
             {
               "id": "reelPosts",
@@ -73,7 +97,9 @@
               "detail": "Removes any post with a video from the home feed.",
               "symbol": "video.slash",
               "enabledByDefault": false,
-              "hideSelectors": ["html[data-unreel-path='/'] article:has(video)"]
+              "hideSelectors": [
+                "html[data-unreel-path='/'] article:has(video)"
+              ]
             }
           ]
         },
@@ -87,7 +113,9 @@
               "detail": "Hides every post on the home page. Stories and DMs stay.",
               "symbol": "house",
               "enabledByDefault": false,
-              "hideSelectors": ["html[data-unreel-path='/'] article"]
+              "hideSelectors": [
+                "html[data-unreel-path='/'] article"
+              ]
             },
             {
               "id": "followingFeed",
@@ -95,17 +123,41 @@
               "detail": "Blocks the chronological \"Following\" view of the home feed.",
               "symbol": "person.2",
               "enabledByDefault": false,
-              "blockPaths": ["^/\\?(.*&)?variant=following"]
+              "blockPaths": [
+                "^/\\?(.*&)?variant=following"
+              ]
+            },
+            {
+              "id": "suggestedPosts",
+              "title": "Hide suggested posts",
+              "detail": "Removes posts from accounts you don't follow, including the ones after \"You're all caught up\".",
+              "symbol": "person.crop.circle.badge.xmark",
+              "enabledByDefault": true,
+              "hideIfText": [
+                {
+                  "selector": "article",
+                  "within": "span",
+                  "text": "^Suggested for you$"
+                }
+              ]
             },
             {
               "id": "ads",
-              "title": "Hide ads and suggested posts",
-              "detail": "Removes posts marked Ad or Sponsored, and \"Suggested for you\" rows.",
+              "title": "Hide ads and suggested accounts",
+              "detail": "Removes posts marked Ad or Sponsored, and rows of suggested accounts.",
               "symbol": "sparkles",
               "enabledByDefault": true,
               "hideIfText": [
-                { "selector": "article", "within": "span", "text": "^(Ad|Sponsored|Paid partnership)$" },
-                { "selector": "ul", "within": "span", "text": "^Suggested for you$" }
+                {
+                  "selector": "article",
+                  "within": "span",
+                  "text": "^(Ad|Sponsored|Paid partnership)$"
+                },
+                {
+                  "selector": "ul",
+                  "within": "span",
+                  "text": "^Suggested for you$"
+                }
               ]
             },
             {
@@ -131,8 +183,12 @@
               "detail": "Hides the stories row on home and blocks story pages.",
               "symbol": "circle.dashed",
               "enabledByDefault": false,
-              "blockPaths": ["^/stories/"],
-              "hideSelectors": ["html[data-unreel-path='/'] div[role='button']:has(canvas):not(article *)"]
+              "blockPaths": [
+                "^/stories/"
+              ],
+              "hideSelectors": [
+                "html[data-unreel-path='/'] div[role='button']:has(canvas):not(article *)"
+              ]
             }
           ]
         }
@@ -143,11 +199,23 @@
       "name": "YouTube",
       "tagline": "Videos and subscriptions. No Shorts.",
       "symbol": "play.rectangle.fill",
-      "accent": ["#FF3B30", "#C4161C", "#5A0A0E"],
+      "accent": [
+        "#FF3B30",
+        "#C4161C",
+        "#5A0A0E"
+      ],
       "startURL": "https://m.youtube.com/",
       "homePath": "/",
       "blockedMessage": "Blocked by Unreel",
-      "inAppHosts": ["youtube.com", "youtu.be", "google.com", "gstatic.com", "googleusercontent.com", "ggpht.com", "ytimg.com"],
+      "inAppHosts": [
+        "youtube.com",
+        "youtu.be",
+        "google.com",
+        "gstatic.com",
+        "googleusercontent.com",
+        "ggpht.com",
+        "ytimg.com"
+      ],
       "cleanupCSS": "ytm-button-renderer:has(a[href^='vnd.youtube:']), a[href^='vnd.youtube:'], ytm-mealbar-promo-renderer, ytm-promoted-sparkles-web-renderer, ytm-companion-ad-renderer, ytm-statement-banner-renderer { display: none !important; }",
       "sections": [
         {
@@ -160,7 +228,10 @@
               "detail": "Removes the Shorts tab, Shorts shelves and Shorts in search, and blocks Shorts pages.",
               "symbol": "play.slash",
               "enabledByDefault": true,
-              "blockPaths": ["^/shorts(/|$|\\?)", "^/(@[^/]+|channel/[^/]+|c/[^/]+|user/[^/]+)/shorts/?($|\\?)"],
+              "blockPaths": [
+                "^/shorts(/|$|\\?)",
+                "^/(@[^/]+|channel/[^/]+|c/[^/]+|user/[^/]+)/shorts/?($|\\?)"
+              ],
               "hideSelectors": [
                 "ytm-pivot-bar-item-renderer:has(.pivot-shorts)",
                 "ytm-reel-shelf-renderer",
@@ -185,7 +256,10 @@
               "symbol": "link",
               "enabledByDefault": true,
               "redirects": [
-                { "from": "^/shorts/([A-Za-z0-9_-]+).*$", "to": "/watch?v=$1" }
+                {
+                  "from": "^/shorts/([A-Za-z0-9_-]+).*$",
+                  "to": "/watch?v=$1"
+                }
               ]
             }
           ]
@@ -211,8 +285,12 @@
               "detail": "Removes the Subscriptions tab and blocks the subscriptions feed.",
               "symbol": "rectangle.stack.badge.play",
               "enabledByDefault": false,
-              "blockPaths": ["^/feed/subscriptions"],
-              "hideSelectors": ["ytm-pivot-bar-item-renderer:has(.pivot-subs)"]
+              "blockPaths": [
+                "^/feed/subscriptions"
+              ],
+              "hideSelectors": [
+                "ytm-pivot-bar-item-renderer:has(.pivot-subs)"
+              ]
             }
           ]
         },
@@ -244,6 +322,332 @@
                 "ytm-comment-section-renderer",
                 "ytm-item-section-renderer[section-identifier='comments-entry-point']",
                 "ytm-engagement-panel-section-list-renderer[panel-target-id*='comment']"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "tagline": "Messages and profiles. No endless feed.",
+      "symbol": "music.note",
+      "accent": [
+        "#25F4EE",
+        "#010101",
+        "#FE2C55"
+      ],
+      "startURL": "https://www.tiktok.com/",
+      "homePath": "/",
+      "loginPath": "/login",
+      "blockedMessage": "Blocked by Unreel",
+      "shownByDefault": false,
+      "inAppHosts": [
+        "tiktok.com",
+        "tiktokv.com",
+        "tiktokcdn.com",
+        "tiktokcdn-us.com",
+        "ttwstatic.com",
+        "byteoversea.com",
+        "ibytedtos.com",
+        "tiktokw.us",
+        "google.com",
+        "gstatic.com",
+        "appleid.apple.com",
+        "facebook.com"
+      ],
+      "cleanupCSS": "a[href*='apps.apple.com'], a[href*='itunes.apple.com'], a[href^='snssdk'], a[href^='tiktok:'], [data-e2e='fyp-launch-popup'], [data-e2e='bottom-cta-container'], [data-e2e='open-titok-icon'], div:has(> [data-e2e='open-titok-icon']), [class*='DivOpenTikTokButtonWrapper'], [class*='ButtonCTAOpenApp'], [class*='DivEntranceWrapper'], [class*='DivTabContainer']:not(:has(a[href])) { display: none !important; } footer[class*='FooterContainer'] { display: flex !important; justify-content: space-evenly !important; } footer[class*='FooterContainer'] > * { flex: 1 1 0 !important; width: auto !important; justify-content: center !important; } footer[class*='FooterContainer'] > * > a { width: 100% !important; }",
+      "wideViewport": {
+        "path": "^/tiktokstudio",
+        "width": 1280
+      },
+      "sections": [
+        {
+          "title": "Messages only",
+          "symbol": "paperplane.fill",
+          "features": [
+            {
+              "id": "inboxOnly",
+              "title": "Inbox only",
+              "detail": "Opens to your messages and blocks every feed and video page. Posting still works. Uses the desktop site, which is the only one with messages.",
+              "symbol": "paperplane.fill",
+              "enabledByDefault": false,
+              "homePath": "/messages",
+              "blockPaths": [
+                "^/(?!(messages|inbox|login|signup|passport|auth|legal|privacy|about|setting|logout|tiktokstudio|upload)(/|$|\\?))"
+              ],
+              "hideSelectors": [
+                "a[href='/']",
+                "a[href^='/foryou']",
+                "a[href^='/discover']",
+                "a[href^='/explore']",
+                "a[href^='/following']",
+                "a[href^='/friends']",
+                "a[href^='/live']",
+                "a[href^='/shortdrama']",
+                "a[href*='shop.tiktok.com']",
+                "[class*='DivTabContainer']:has(> a[href='/'])",
+                "[class*='DivTabContainer']:has(> a[href^='/discover'])",
+                "[data-e2e='nav-foryou']",
+                "[data-e2e='nav-explore']",
+                "[data-e2e='nav-following']",
+                "[data-e2e='nav-friends']",
+                "[data-e2e='nav-live']",
+                "[data-e2e='nav-short-drama']",
+                "[data-e2e='nav-shop']"
+              ],
+              "desktopSite": true
+            }
+          ]
+        },
+        {
+          "title": "Feeds",
+          "symbol": "list.bullet.rectangle.fill",
+          "features": [
+            {
+              "id": "forYou",
+              "title": "No For You feed",
+              "detail": "The recommended feed on the home page stays empty.",
+              "symbol": "house",
+              "enabledByDefault": true,
+              "hideSelectors": [
+                "html[data-unreel-path='/'] #tiktok-webapp-mobile-player-container",
+                "html[data-unreel-path^='/foryou'] #tiktok-webapp-mobile-player-container",
+                "html[data-unreel-path='/'] [data-e2e='video-card']",
+                "html[data-unreel-path^='/foryou'] [data-e2e='video-card']",
+                "html[data-unreel-path='/'] [class*='DivLoadingContainer']",
+                "html[data-unreel-path^='/foryou'] [class*='DivLoadingContainer']",
+                "html[data-unreel-path='/'] [data-e2e='recommend-list-item-container']",
+                "html[data-unreel-path='/'] [data-e2e='anchoring-player-column']",
+                "html[data-unreel-path^='/foryou'] [data-e2e='recommend-list-item-container']",
+                "html[data-unreel-path^='/foryou'] [data-e2e='anchoring-player-column']"
+              ],
+              "css": "html[data-unreel-path='/'] [class*='DivContentContainer'], html[data-unreel-path='/'] [class*='DivFixedPageContainer'], html[data-unreel-path^='/foryou'] [class*='DivContentContainer'], html[data-unreel-path^='/foryou'] [class*='DivFixedPageContainer'] { background: #000 !important; }"
+            },
+            {
+              "id": "following",
+              "title": "No Following feed",
+              "detail": "Blocks the feed of people you follow.",
+              "symbol": "person.2",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/following(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href^='/following']",
+                "[data-e2e='nav-following']"
+              ]
+            },
+            {
+              "id": "explore",
+              "title": "No Discover page",
+              "detail": "Blocks the Discover and Explore grids of trending videos. Search still works.",
+              "symbol": "safari",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/(explore|discover)(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href^='/explore']",
+                "a[href^='/discover']",
+                "[class*='DivTabContainer']:has(> a[href^='/discover'])",
+                "[class*='DivTabContainer']:has(> a[href^='/explore'])",
+                "[data-e2e='nav-explore']"
+              ]
+            },
+            {
+              "id": "friends",
+              "title": "No Friends feed",
+              "detail": "Blocks the feed of videos from friends.",
+              "symbol": "person.3",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/friends(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href^='/friends']",
+                "[data-e2e='nav-friends']"
+              ]
+            },
+            {
+              "id": "live",
+              "title": "No LIVE",
+              "detail": "Removes LIVE and blocks live streams.",
+              "symbol": "dot.radiowaves.left.and.right",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/live(/|$|\\?)",
+                "^/@[^/]+/live(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href^='/live']",
+                "[data-e2e='nav-live']"
+              ]
+            },
+            {
+              "id": "shortDrama",
+              "title": "No short dramas",
+              "detail": "Removes Short drama and blocks its pages.",
+              "symbol": "film.stack",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/shortdrama(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href^='/shortdrama']",
+                "[data-e2e='nav-short-drama']"
+              ]
+            },
+            {
+              "id": "shop",
+              "title": "No Shop",
+              "detail": "Removes TikTok Shop links.",
+              "symbol": "bag",
+              "enabledByDefault": true,
+              "blockPaths": [
+                "^/shop(/|$|\\?)"
+              ],
+              "hideSelectors": [
+                "a[href*='shop.tiktok.com']",
+                "a[href^='/shop']",
+                "[data-e2e='nav-shop']"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Site",
+          "symbol": "desktopcomputer",
+          "features": [
+            {
+              "id": "desktopSite",
+              "title": "Desktop site",
+              "detail": "Loads TikTok's computer version, which has messages and posting. The phone version has neither.",
+              "symbol": "desktopcomputer",
+              "enabledByDefault": false,
+              "desktopSite": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "tagline": "Posts you look up. No endless timeline.",
+      "symbol": "xmark",
+      "accent": [
+        "#000000",
+        "#14171A"
+      ],
+      "startURL": "https://x.com/",
+      "homePath": "/home",
+      "loginPath": "/i/flow/login",
+      "blockedMessage": "Blocked by Unreel",
+      "shownByDefault": false,
+      "inAppHosts": [
+        "x.com",
+        "twitter.com",
+        "twimg.com",
+        "t.co",
+        "google.com",
+        "gstatic.com",
+        "appleid.apple.com"
+      ],
+      "cleanupCSS": "a[href*='apps.apple.com'], a[href*='itunes.apple.com'], a[href^='twitter:'] { display: none !important; }",
+      "flags": [
+        {
+          "name": "x-foryou",
+          "selector": "[role='tab'][aria-selected='true']",
+          "text": "^For you$"
+        },
+        {
+          "name": "x-following",
+          "selector": "[role='tab'][aria-selected='true']",
+          "text": "^(?!For you$)"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Timelines",
+          "symbol": "list.bullet.rectangle.fill",
+          "features": [
+            {
+              "id": "forYou",
+              "title": "No For You timeline",
+              "detail": "The recommended timeline on Home stays empty.",
+              "symbol": "house",
+              "enabledByDefault": true,
+              "hideSelectors": [
+                "html[data-unreel-path='/home'][data-unreel-flags~='x-foryou'] [data-testid='primaryColumn'] section[role='region']"
+              ]
+            },
+            {
+              "id": "following",
+              "title": "No Following timeline",
+              "detail": "Also empties Lists and Communities pinned next to it.",
+              "symbol": "person.2",
+              "enabledByDefault": true,
+              "hideSelectors": [
+                "html[data-unreel-path='/home'][data-unreel-flags~='x-following'] [data-testid='primaryColumn'] section[role='region']"
+              ]
+            },
+            {
+              "id": "explore",
+              "title": "No Explore feed",
+              "detail": "Search still works. The trending and news feed under it is hidden.",
+              "symbol": "magnifyingglass",
+              "enabledByDefault": true,
+              "hideSelectors": [
+                "html[data-unreel-path^='/explore'] [data-testid='primaryColumn'] section[role='region']",
+                "html[data-unreel-path^='/explore'] [data-testid='primaryColumn'] [role='tablist']"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Others",
+          "symbol": "slider.horizontal.3",
+          "features": [
+            {
+              "id": "oneVideo",
+              "title": "One video at a time",
+              "detail": "A video you open plays full screen, but swiping on to the next one is blocked.",
+              "symbol": "play.circle",
+              "enabledByDefault": false,
+              "blockPaths": [
+                "^/[^/]+/status/(\\d+)/media[vV]iewer\\?(.*&)?currentTweet=(?!\\1(&|$))\\d+"
+              ],
+              "hideSelectors": [],
+              "css": "[aria-label='Timeline: ImmersiveMediaViewer'] [data-testid='vss-scroll-view'] { overflow: hidden !important; touch-action: none !important; }"
+            },
+            {
+              "id": "grok",
+              "title": "No Grok",
+              "detail": "Removes the Grok tab and blocks its pages.",
+              "symbol": "sparkles",
+              "enabledByDefault": false,
+              "blockPaths": [
+                "^/i/grok"
+              ],
+              "hideSelectors": [
+                "a[href^='/i/grok']",
+                "[data-testid='GrokDrawer']",
+                "button[aria-label*='Grok']"
+              ]
+            },
+            {
+              "id": "notifications",
+              "title": "No notifications tab",
+              "detail": "Removes the bell and blocks the notifications page.",
+              "symbol": "bell.slash",
+              "enabledByDefault": false,
+              "blockPaths": [
+                "^/notifications"
+              ],
+              "hideSelectors": [
+                "a[href^='/notifications']"
               ]
             }
           ]

@@ -25,9 +25,19 @@ struct Platform: Decodable, Identifiable, Hashable {
     let accent: [String]
     let startURL: URL
     let homePath: String
+    /// Where to go if the start page is blocked before anything loads,
+    /// usually because you're signed out and the site redirected.
+    let loginPath: String?
     let blockedMessage: String
     let inAppHosts: [String]
     let cleanupCSS: String
+    /// Page states Blocker.js marks on `<html data-unreel-flags>`.
+    let flags: [PageFlag]?
+    /// Pages laid out at desktop width and scaled to fit, for desktop-only
+    /// tools like TikTok Studio's upload page.
+    let wideViewport: WideViewport?
+    /// Whether the app is on the home screen before you choose.
+    let shownByDefault: Bool?
     let sections: [FeatureSection]
 
     var features: [Feature] { sections.flatMap(\.features) }
@@ -66,6 +76,11 @@ struct Feature: Decodable, Identifiable, Hashable {
     let exceptions: [Exception]?
     /// Replaces the platform's start page while this feature is on.
     let homePath: String?
+    /// Extra CSS while this feature is on, e.g. to paint an emptied page.
+    let css: String?
+    /// Load the site's desktop version while this feature is on, for pages
+    /// the mobile site lacks (TikTok has no messages on mobile web).
+    let desktopSite: Bool?
 }
 
 struct Redirect: Codable, Hashable {
@@ -78,6 +93,21 @@ struct Redirect: Codable, Hashable {
 struct TextRule: Codable, Hashable {
     let selector: String
     let within: String
+    let text: String
+}
+
+struct WideViewport: Codable, Hashable {
+    /// Regex matched against the path.
+    let path: String
+    let width: Int
+}
+
+/// Adds `name` to `<html data-unreel-flags>` while any `selector` element's
+/// text matches `text`, so a hide rule can say
+/// `html[data-unreel-flags~='name'] ...`.
+struct PageFlag: Codable, Hashable {
+    let name: String
+    let selector: String
     let text: String
 }
 
