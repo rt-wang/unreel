@@ -36,10 +36,16 @@ done, then rerun the same command. Never ask for their password or 2FA code.
    `scripts/release.sh install`. It finds the connected iPhone itself. Ask the
    user to try it, and wait for a go-ahead before uploading.
 
-4. **Upload.** `scripts/release.sh upload` archives a Release build and
-   uploads it with the Xcode account (`scripts/ExportOptions.plist`). The API
-   key cannot upload; a 401 or "Failed to Use Accounts" means Xcode's sign-in
-   expired, and the script stops for the user.
+4. **Upload.** `scripts/release.sh upload` archives a Release build, signs it
+   with the Apple Distribution certificate in the login keychain and the
+   "unreel App Store" profile (made again via the API if it expired), and
+   uploads it with the App Store Connect API key (`xcrun altool`). No Xcode
+   sign-in is needed. If macOS shows a keychain prompt for codesign, the user
+   enters their Mac password and clicks Always Allow; never type it for them.
+   If the certificate is missing, the script stops: with the user's OK,
+   create one via the API (POST /v1/certificates, DISTRIBUTION, CSR from a
+   key made with openssl), import it into the login keychain, delete the
+   temporary key files, then rerun.
 
 5. **Wait.** Run `scripts/release.sh wait` in the background (processing takes
    10 to 20 minutes). Don't poll; you'll be told when it finishes.

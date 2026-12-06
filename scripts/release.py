@@ -9,7 +9,7 @@ for example to ask the user before an irreversible submit.
     bump [--marketing 1.1]         Build number +1, and optionally a new version
     build                          Debug build for a quick compile check
     install [--device ID]          Build and install on the phone
-    upload                         Archive (Release) and upload to App Store Connect
+    upload                         Archive, sign for the App Store and upload with the API key
     wait [--build N]               Wait until the build is VALID (default: current build)
     beta --notes TEXT [--build N] [--submit]
                                    What to Test, add to the 'Beta' group, and with
@@ -25,6 +25,7 @@ exception: it uploads straight away, so only run it when you mean to.
 """
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -166,22 +167,67 @@ def cmd_install(a):
     print(f"Installed on {d['name']}.")
 
 
+PROFILE_NAME = "unreel App Store"
+
+
+def distribution_identity():
+    out = sh(["security", "find-identity", "-v", "-p", "codesigning"], quiet=True).stdout
+    return "Apple Distribution" in out
+
+
+def ensure_profile():
+    """Install the App Store provisioning profile, making a new one if it has expired."""
+    import base64
+    import os
+    profiles = asc.call("GET", f"/v1/profiles?filter[name]={PROFILE_NAME}&filter[profileState]=ACTIVE")["data"]
+    if not profiles:
+        bundle = [b for b in asc.call("GET", f"/v1/bundleIds?filter[identifier]={asc.BUNDLE_ID}")["data"]
+                  if b["attributes"]["identifier"] == asc.BUNDLE_ID][0]
+        certs = [c for c in asc.call("GET", "/v1/certificates?filter[certificateType]=DISTRIBUTION")["data"]]
+        if not certs:
+            stop_for_user("There's no Apple Distribution certificate for team 67K94N9B2N. Ask Claude to create one "
+                          "with the API key (it goes in your login keychain), then rerun the upload.")
+        profiles = [asc.call("POST", "/v1/profiles", {"data": {"type": "profiles",
+            "attributes": {"name": PROFILE_NAME, "profileType": "IOS_APP_STORE"},
+            "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
+                              "certificates": {"data": [{"type": "certificates", "id": c["id"]} for c in certs]}}}})["data"]]
+        print("Made a new provisioning profile.")
+    attrs = profiles[0]["attributes"]
+    for d in ("~/Library/MobileDevice/Provisioning Profiles", "~/Library/Developer/Xcode/UserData/Provisioning Profiles"):
+        d = os.path.expanduser(d)
+        os.makedirs(d, exist_ok=True)
+        pathlib.Path(d, attrs["uuid"] + ".mobileprovision").write_bytes(base64.b64decode(attrs["profileContent"]))
+
+
 def cmd_upload(a):
+    """Archive, sign with the Apple Distribution certificate, and upload with the
+    App Store Connect API key. No Xcode sign-in needed."""
     marketing, build = versions()
+    if not distribution_identity():
+        stop_for_user("This Mac has no Apple Distribution signing certificate in the keychain. Ask Claude to "
+                      "create one with the API key, then rerun the upload.")
+    ensure_profile()
     archive = ROOT / "build/Unreel.xcarchive"
-    sh(["rm", "-rf", str(archive), str(ROOT / "build/export")], quiet=True)
+    out = ROOT / "build/ipa"
+    sh(["rm", "-rf", str(archive), str(out)], quiet=True)
     xcodebuild(["-configuration", "Release", "-destination", "generic/platform=iOS",
                 "-archivePath", str(archive), "-allowProvisioningUpdates", "archive"])
     print("ARCHIVE SUCCEEDED")
-    r = sh(["xcodebuild", "-exportArchive", "-archivePath", str(archive),
-            "-exportOptionsPlist", str(EXPORT_OPTIONS), "-exportPath", str(ROOT / "build/export"),
-            "-allowProvisioningUpdates"], check=False)
+    print("Signing. If macOS asks whether codesign may use the \"Apple Distribution\" key, "
+          "enter your Mac password and click Always Allow.", flush=True)
+    sh(["xcodebuild", "-exportArchive", "-archivePath", str(archive),
+        "-exportOptionsPlist", str(EXPORT_OPTIONS), "-exportPath", str(out)])
+    env = asc.load_env()
+    keydir = (ROOT / env["ASC_KEY_PATH"]).parent
+    r = subprocess.run(["xcrun", "altool", "--upload-app", "-f", str(out / "Unreel.ipa"), "-t", "ios",
+                        "--apiKey", env["ASC_KEY_ID"], "--apiIssuer", env["ASC_ISSUER_ID"]],
+                       cwd=ROOT, text=True, capture_output=True, env={**os.environ, "API_PRIVATE_KEYS_DIR": str(keydir)})
     log = r.stdout + r.stderr
-    if "Failed to Use Accounts" in log or "401" in log:
-        stop_for_user("Upload needs your Xcode sign-in: Xcode > Settings > Accounts, sign in to your Apple ID "
-                      "(team 67K94N9B2N). Then rerun the upload.")
-    if "Upload succeeded" not in log:
+    if "UPLOAD SUCCEEDED" not in log:
         sys.exit(log[-4000:])
+    for line in log.splitlines():
+        if "WARN" in line:
+            print("Apple warning:", line.split("]", 1)[-1].strip())
     print(f"Uploaded {marketing} ({build}). Apple is processing it, usually 10 to 20 minutes.")
 
 
@@ -331,11 +377,8 @@ def cmd_preflight(a):
     for secret in ("Config/AppStoreConnect.env",):
         if sh(["git", "ls-files", "--error-unmatch", secret], check=False, quiet=True).returncode == 0:
             sys.exit(f"{secret} is tracked by git. Remove it from the index before releasing.")
-    accts = sh(["defaults", "read", "com.apple.dt.Xcode", "DVTDeveloperAccountManagerAppleIDLists"], check=False, quiet=True)
-    if accts.returncode != 0 or "@" not in accts.stdout:
-        print("Couldn't confirm an Xcode sign-in. If upload stops, sign in at Xcode > Settings > Accounts.")
-    else:
-        print("Xcode has an Apple ID signed in.")
+    print("Apple Distribution certificate: in keychain" if distribution_identity()
+          else "Apple Distribution certificate: MISSING (upload will stop)")
     print("App Store Connect API: OK" if asc.call("GET", f"/v1/apps/{APP_ID}") else "API failed")
 
 
